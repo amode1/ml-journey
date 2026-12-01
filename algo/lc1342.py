@@ -1,4 +1,4 @@
-class Solution:   
+class Solution:
     def numberOfSteps(self, num: int) -> int:
         count = 0
         while num != 0:

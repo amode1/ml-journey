@@ -2,23 +2,27 @@
 def unique_keep_order(nums):
     return list(dict.fromkeys(nums))
 
+
 # 2. Вернуть True, если строка — палиндром (без учёта регистра и пробелов)
 def is_palindrome(s):
-    copy_s = s[:].lower().replace(' ','')
+    copy_s = s[:].lower().replace(" ", "")
     return copy_s[::-1] == copy_s
+
 
 # 3. Вернуть самое длинное слово в предложении (при равенстве — первое)
 def longest_word(sentence):
-    a = sentence.split(' ')
-    max_word = ''
+    a = sentence.split(" ")
+    max_word = ""
     for i in a:
         if len(max_word) < len(i):
             max_word = i
     return max_word
 
+
 # 4. Вернуть отсортированный список элементов, общих для двух списков (без повторов)
 def common(a, b):
     return sorted(set(a) & set(b))
+
 
 # 5. Повернуть список на k шагов вправо: [1,2,3,4,5], k=2 → [4,5,1,2,3]
 def rotate(nums, k):
@@ -26,7 +30,6 @@ def rotate(nums, k):
         return nums
     k = k % len(nums)
     return nums[-k:] + nums[:-k] if k else nums[:]
-
 
 
 assert unique_keep_order([3, 1, 3, 2, 1]) == [3, 1, 2]

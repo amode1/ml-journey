@@ -31,42 +31,57 @@ class Vector:
 
     def __add__(self, other):
         if not isinstance(other, Vector):
-           return NotImplemented
+            return NotImplemented
         if len(self.coordinates) != len(other.coordinates):
             raise ValueError
-        return Vector(*[self.coordinates[i] + other.coordinates[i] for i in range(len(self.coordinates))])
+        return Vector(
+            *[
+                self.coordinates[i] + other.coordinates[i]
+                for i in range(len(self.coordinates))
+            ]
+        )
 
     def __sub__(self, other):
         if not isinstance(other, Vector):
             return NotImplemented
         if len(self.coordinates) != len(other.coordinates):
             raise ValueError
-        return Vector(*[self.coordinates[i] - other.coordinates[i] for i in range(len(self.coordinates))])
+        return Vector(
+            *[
+                self.coordinates[i] - other.coordinates[i]
+                for i in range(len(self.coordinates))
+            ]
+        )
 
     def __mul__(self, other):
         if isinstance(other, Vector):
             return NotImplemented
-        return Vector(*[self.coordinates[i] * other for i in range(len(self.coordinates))])
-    
+        return Vector(
+            *[self.coordinates[i] * other for i in range(len(self.coordinates))]
+        )
+
     def __rmul__(self, other):
         if isinstance(other, Vector):
             return NotImplemented
-        return Vector(*[self.coordinates[i] * other for i in range(len(self.coordinates))])
+        return Vector(
+            *[self.coordinates[i] * other for i in range(len(self.coordinates))]
+        )
 
     def dot(self, other):
         if not isinstance(other, Vector):
             return NotImplemented
         if len(self.coordinates) != len(other.coordinates):
             raise ValueError
-        return sum([self.coordinates[i] * other.coordinates[i] for i in range(len(self.coordinates))])
+        return sum(
+            [
+                self.coordinates[i] * other.coordinates[i]
+                for i in range(len(self.coordinates))
+            ]
+        )
 
     @property
     def norm(self):
         return sqrt(sum(i**2 for i in self.coordinates))
-    
-
-
-    
 
 
 v = Vector(1, 2, 3)
@@ -78,7 +93,7 @@ assert w - v == Vector(3, 3, 3)
 assert v * 2 == Vector(2, 4, 6) and 2 * v == Vector(2, 4, 6)
 assert v.dot(w) == 32
 assert Vector(3, 4).norm == 5.0
-assert list(v) == [1, 2, 3]             # итерация бесплатно благодаря __getitem__
+assert list(v) == [1, 2, 3]  # итерация бесплатно благодаря __getitem__
 try:
     v + Vector(1, 2)
     assert False, "должна быть ошибка"

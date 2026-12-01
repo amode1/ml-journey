@@ -31,7 +31,7 @@ def parse_row(row: dict, min_grade: int, max_grade: int) -> dict:
         raise DataError(f"оценка {grade} вне диапазона {min_grade}..{max_grade}")
 
     return {"name": name, "age": age, "grade": grade}
-    
+
 
 def load_config(path: Path) -> dict:
     # прочитать JSON; если файла нет — FileNotFoundError пусть летит дальше,
@@ -43,7 +43,9 @@ def load_config(path: Path) -> dict:
             raise DataError(f"Файл JSON битый: {path} {e}") from e
 
 
-def load_students(path: Path, min_grade: int, max_grade: int) -> tuple[list[dict], list[str]]:
+def load_students(
+    path: Path, min_grade: int, max_grade: int
+) -> tuple[list[dict], list[str]]:
     # вернуть (хорошие студенты, список сообщений об ошибках вида "строка 4: ...")
     # битые строки НЕ роняют программу, а попадают в список ошибок
     # номер строки — как в файле (заголовок — строка 1); подсказка: enumerate(reader, start=2)
@@ -64,10 +66,14 @@ def load_students(path: Path, min_grade: int, max_grade: int) -> tuple[list[dict
 def main():
     base = Path(__file__).parent
     config = load_config(base / "config.json")
-    students, errors = load_students(base / "students.csv", config["min_grade"], config["max_grade"])
+    students, errors = load_students(
+        base / "students.csv", config["min_grade"], config["max_grade"]
+    )
     report = {
         "count": len(students),
-        "average": round(sum(s["grade"] for s in students) / len(students), 2) if students else 0,
+        "average": round(sum(s["grade"] for s in students) / len(students), 2)
+        if students
+        else 0,
         "errors": errors,
     }
     with open(base / config["output"], "w", encoding="utf-8") as f:
