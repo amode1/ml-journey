@@ -84,5 +84,5 @@ class ExpenseBook:
 
     def between(self, start: date, end: date) -> "ExpenseBook":
         if start > end:
-            raise DataError(f"Неверно выбран период: с {start} до {end}")
+            raise ValueError(f"Неверно выбран период: с {start} до {end}")
         return ExpenseBook(e for e in self._expenses if start <= e.day <= end)
