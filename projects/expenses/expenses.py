@@ -1,3 +1,4 @@
+from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
 from math import isfinite
@@ -51,3 +52,37 @@ def parse_row(row: dict) -> Expense:
 
     note = _field(row, "note")
     return Expense(day, category, amount, note)
+
+
+class ExpenseBook:
+    """Набор расходов с расчётами."""
+
+    def __init__(self, expenses=None):
+        self._expenses = list(expenses) if expenses is not None else []
+
+    def add(self, expense: Expense) -> None:
+        self._expenses.append(expense)
+
+    def __len__(self) -> int:
+        return len(self._expenses)
+
+    def total(self) -> float:
+        return sum(e.amount for e in self._expenses)
+
+    def by_category(self) -> dict[str, float]:
+        totals = defaultdict(float)
+        for e in self._expenses:
+            totals[e.category] += e.amount
+        return dict(totals)
+
+    def top_categories(self, k: int) -> list[tuple[str, float]]:
+        if k <= 0:
+            return []
+        totals = self.by_category()
+        res = sorted(totals.items(), key=lambda s: (-s[1], s[0]))
+        return res[:k]
+
+    def between(self, start: date, end: date) -> "ExpenseBook":
+        if start > end:
+            raise DataError(f"Неверно выбран период: с {start} до {end}")
+        return ExpenseBook(e for e in self._expenses if start <= e.day <= end)

@@ -2,7 +2,7 @@ from datetime import date
 
 import pytest
 
-from expenses import DataError, Expense, parse_row
+from expenses import DataError, Expense, ExpenseBook, parse_row
 
 
 def make_row(**changes):
@@ -59,3 +59,73 @@ def test_parse_row_invalid(changes):
 def test_parse_row_valid_variants(changes, field, expected):
     expense = parse_row(make_row(**changes))
     assert getattr(expense, field) == expected
+
+
+@pytest.fixture
+def book():
+    return ExpenseBook(
+        [
+            Expense(date(2026, 11, 1), "еда", 450.5),
+            Expense(date(2026, 11, 1), "транспорт", 62),
+            Expense(date(2026, 11, 2), "еда", 1200),
+            Expense(date(2026, 11, 3), "учёба", 990),
+        ]
+    )
+
+
+def test_len_and_total(book):
+    assert len(book) == 4
+    assert book.total() == pytest.approx(2702.5)
+
+
+def test_empty_book():
+    empty = ExpenseBook()
+    assert len(empty) == 0
+    assert empty.total() == 0.0
+    assert empty.by_category() == {}
+    assert empty.top_categories(3) == []
+
+
+def test_by_category(book):
+    assert book.by_category() == pytest.approx(
+        {"еда": 1650.5, "транспорт": 62, "учёба": 990}
+    )
+
+
+def test_top_categories(book):
+    assert book.top_categories(2) == [("еда", 1650.5), ("учёба", 990)]
+
+
+def test_top_categories_k_too_big(book):
+    assert book.top_categories(10) == [
+        ("еда", 1650.5),
+        ("учёба", 990),
+        ("транспорт", 62),
+    ]
+
+
+def test_top_categories_tie():
+    b = ExpenseBook(
+        [
+            Expense(date(2026, 11, 1), "b", 100),
+            Expense(date(2026, 11, 1), "a", 100),
+        ]
+    )
+    assert b.top_categories(2) == [("a", 100), ("b", 100)]
+
+
+def test_between_inclusive(book):
+    week = book.between(date(2026, 11, 1), date(2026, 11, 2))
+    assert len(week) == 3
+
+
+def test_between_keeps_original(book):
+    book.between(date(2026, 11, 1), date(2026, 11, 2))
+    assert len(book) == 4
+
+
+def test_init_copies_list():
+    items = [Expense(date(2026, 11, 1), "еда", 100)]
+    b = ExpenseBook(items)
+    items.append(Expense(date(2026, 11, 2), "еда", 50))
+    assert len(b) == 1
