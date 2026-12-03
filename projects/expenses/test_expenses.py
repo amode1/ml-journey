@@ -230,3 +230,50 @@ def test_csv_roundtrip(book, tmp_path):
 
     assert errors == []
     assert list(loaded) == list(book)
+
+
+def test_add_increases_len_and_total():
+    b = ExpenseBook()
+
+    b.add(Expense(date(2026, 11, 1), "еда", 100))
+    b.add(Expense(date(2026, 11, 2), "транспорт", 50))
+
+    assert len(b) == 2
+    assert b.total() == pytest.approx(150)
+
+
+@pytest.mark.parametrize("k", [0, -1])
+def test_top_categories_non_positive_k(book, k):
+    assert book.top_categories(k) == []
+
+
+def test_between_selects_right_expenses(book):
+    week = book.between(date(2026, 11, 1), date(2026, 11, 2))
+
+    assert len(week) == 3
+    assert week.total() == pytest.approx(450.5 + 62 + 1200)   # учёба 3 ноября не попала
+
+
+def test_between_single_day(book):
+    day = book.between(date(2026, 11, 3), date(2026, 11, 3))
+
+    assert len(day) == 1
+    assert list(day)[0].category == "учёба"
+
+
+def test_between_reversed_period_raises(book):
+    with pytest.raises(ValueError):
+        book.between(date(2026, 11, 3), date(2026, 11, 1))
+
+
+def test_csv_roundtrip_special_chars(tmp_path):
+    book = ExpenseBook([
+        Expense(date(2026, 11, 1), "еда", 100, 'обед, кофе и "чай"'),
+    ])
+    path = tmp_path / "out.csv"
+
+    book.to_csv(path)
+    loaded, errors = ExpenseBook.from_csv(path)
+
+    assert errors == []
+    assert list(loaded) == list(book)
