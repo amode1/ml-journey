@@ -1,6 +1,3 @@
-from collections import Counter, defaultdict
-
-
 # 1. Вернуть True, если s и t — анаграммы (одинаковые буквы в одинаковом количестве)
 #    Сделайте БЕЗ Counter и без сортировки — словарём
 def is_anagram(s, t):

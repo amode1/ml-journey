@@ -5,8 +5,7 @@ class Solution:
         for x in nums:
             if x == 1:
                 now += 1
-                if now > best:
-                    best = now
+                best = max(best, now)
             else:
                 now = 0
         return best

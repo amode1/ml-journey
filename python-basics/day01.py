@@ -11,10 +11,8 @@ def parity(n):
 # 3. Вернуть наибольшее из трёх чисел, НЕ используя max()
 def max3(a, b, c):
     best = a
-    if b > best:
-        best = b
-    if c > best:
-        best = c
+    best = max(best, b)
+    best = max(best, c)
     return best
 
 
