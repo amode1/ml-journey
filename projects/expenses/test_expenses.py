@@ -258,7 +258,7 @@ def test_between_single_day(book):
     day = book.between(date(2026, 11, 3), date(2026, 11, 3))
 
     assert len(day) == 1
-    assert list(day)[0].category == "учёба"
+    assert next(iter(day)).category == "учёба"
 
 
 def test_between_reversed_period_raises(book):
