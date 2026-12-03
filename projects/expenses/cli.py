@@ -8,7 +8,9 @@ from expenses import DataError, ExpenseBook
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description="Сводка расходов из CSV")
     parser.add_argument("path", help="CSV-файл с расходами")
-    parser.add_argument("--top", type=int, default=3, help="сколько категорий показать")
+    parser.add_argument(
+        "--top", type=int, default=3, help="сколько категорий показать (≥ 1)"
+    )
     parser.add_argument(
         "--start", type=date.fromisoformat, help="начало периода, ГГГГ-ММ-ДД"
     )
@@ -19,7 +21,13 @@ def build_parser() -> argparse.ArgumentParser:
 
 
 def main(argv=None) -> int:
-    args = build_parser().parse_args(argv)
+    parser = build_parser()
+    args = parser.parse_args(argv)
+
+    if args.top < 1:
+        parser.error("--top должен быть не меньше 1")
+    if args.start and args.end and args.start > args.end:
+        parser.error("--start не может быть позже --end")
 
     try:
         book, errors = ExpenseBook.from_csv(args.path)
@@ -31,25 +39,23 @@ def main(argv=None) -> int:
         return 1
 
     print(f"Загружено: {len(book)} расходов, ошибок: {len(errors)}")
-    for e in errors:
-        print(f"  {e}")
+    for message in errors:
+        print(f"  {message}")
 
-    if args.start is not None or args.end is not None:
-        start = args.start if args.start is not None else date.min
-        end = args.end if args.end is not None else date.max
+    if args.start or args.end:
+        start = args.start or date.min
+        end = args.end or date.max
+        book = book.between(start, end)
 
-        try:
-            book = book.between(start, end)
-        except ValueError as e:
-            print(e, file=sys.stderr)
-            return 1
-
-    top_categories = book.top_categories(args.top)
     print(f"Всего: {book.total():.2f}")
-    print(f"Топ-{len(top_categories)} категорий:")
-    for category, amount in top_categories:
-        print(f"  {category:<12} {amount:>10.2f}")
+    top = book.top_categories(args.top)
+    if not top:
+        print("Нет расходов за выбранный период")
+        return 0
 
+    print(f"Топ-{len(top)} категорий:")
+    for category, amount in top:
+        print(f"  {category:<12} {amount:>10.2f}")
     return 0
 
 
