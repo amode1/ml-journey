@@ -251,7 +251,7 @@ def test_between_selects_right_expenses(book):
     week = book.between(date(2026, 11, 1), date(2026, 11, 2))
 
     assert len(week) == 3
-    assert week.total() == pytest.approx(450.5 + 62 + 1200)   # учёба 3 ноября не попала
+    assert week.total() == pytest.approx(450.5 + 62 + 1200)  # учёба 3 ноября не попала
 
 
 def test_between_single_day(book):
@@ -267,9 +267,11 @@ def test_between_reversed_period_raises(book):
 
 
 def test_csv_roundtrip_special_chars(tmp_path):
-    book = ExpenseBook([
-        Expense(date(2026, 11, 1), "еда", 100, 'обед, кофе и "чай"'),
-    ])
+    book = ExpenseBook(
+        [
+            Expense(date(2026, 11, 1), "еда", 100, 'обед, кофе и "чай"'),
+        ]
+    )
     path = tmp_path / "out.csv"
 
     book.to_csv(path)
