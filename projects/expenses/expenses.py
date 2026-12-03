@@ -1,3 +1,4 @@
+import csv
 from collections import defaultdict
 from dataclasses import dataclass
 from datetime import date
@@ -66,6 +67,9 @@ class ExpenseBook:
     def __len__(self) -> int:
         return len(self._expenses)
 
+    def __iter__(self):
+        return iter(self._expenses)
+
     def total(self) -> float:
         return sum(e.amount for e in self._expenses)
 
@@ -86,3 +90,38 @@ class ExpenseBook:
         if start > end:
             raise ValueError(f"Неверно выбран период: с {start} до {end}")
         return ExpenseBook(e for e in self._expenses if start <= e.day <= end)
+
+    @classmethod
+    def from_csv(cls, path) -> tuple["ExpenseBook", list[str]]:
+        book = cls()
+        errors = []
+        with open(path, encoding="utf-8", newline="") as f:
+            reader = csv.DictReader(f)
+            required = {"date", "category", "amount"}
+            missing = required - set(reader.fieldnames or [])
+            if missing:
+                raise DataError(f"в файле нет столбцов: {', '.join(sorted(missing))}")
+            for line_no, row in enumerate(reader, 2):
+                try:
+                    res = parse_row(row)
+                except DataError as e:
+                    errors.append(f"строка {line_no}: {e}")
+                else:
+                    book.add(res)
+        return book, errors
+
+    def to_csv(self, path) -> None:
+        with open(path, "w", encoding="utf-8", newline="") as f:
+            writer = csv.DictWriter(
+                f, fieldnames=["date", "category", "amount", "note"]
+            )
+            writer.writeheader()
+            for e in self:
+                writer.writerow(
+                    {
+                        "date": e.day.isoformat(),
+                        "category": e.category,
+                        "amount": e.amount,
+                        "note": e.note,
+                    }
+                )

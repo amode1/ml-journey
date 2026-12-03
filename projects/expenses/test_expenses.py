@@ -129,3 +129,104 @@ def test_init_copies_list():
     b = ExpenseBook(items)
     items.append(Expense(date(2026, 11, 2), "еда", 50))
     assert len(b) == 1
+
+
+def write_csv(tmp_path, text):
+    path = tmp_path / "data.csv"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+SAMPLE = (
+    "date,category,amount,note\n"
+    "2026-11-01,еда,450.50,обед\n"
+    "2026-11-01,транспорт,62,метро\n"
+    "2026-11-02,еда,1200,продукты\n"
+    "2026-11-03,учёба,990,курс\n"
+    "2026-11-03,еда,abc,ошибка в сумме\n"
+    "2026-11-04,транспорт,-50,отрицательная сумма\n"
+    "2026-11-05,развлечения,800,кино\n"
+)
+
+
+SAMPLE1 = (
+    "date,category,note\n"
+    "2026-11-01,еда,обед\n"
+    "2026-11-01,транспорт,метро\n"
+    "2026-11-02,еда,продукты\n"
+    "2026-11-03,учёба,курс\n"
+    "2026-11-03,еда,ошибка в сумме\n"
+    "2026-11-04,транспорт,отрицательная сумма\n"
+    "2026-11-05,развлечения,кино\n"
+)
+
+
+SAMPLE2 = "date,category,amount,note\n2026-11-01,еда\n"
+
+
+def test_from_csv_collects_errors(tmp_path):
+    path = write_csv(tmp_path, SAMPLE)
+
+    book, errors = ExpenseBook.from_csv(path)
+
+    assert len(book) == 5
+    assert len(errors) == 2
+    assert errors[0].startswith("строка 6")
+    assert errors[1].startswith("строка 7")
+
+
+def test_from_csv_missing_file(tmp_path):
+    path = tmp_path / "nope.csv"
+    with pytest.raises(FileNotFoundError):
+        ExpenseBook.from_csv(path)
+
+
+def test_from_csv_header_only(tmp_path):
+    path = write_csv(tmp_path, "date,category,amount,note\n")
+
+    book, errors = ExpenseBook.from_csv(path)
+
+    assert len(book) == 0
+    assert len(errors) == 0
+
+
+def test_from_csv_empty_file(tmp_path):
+    path = write_csv(tmp_path, "")
+
+    with pytest.raises(DataError):
+        ExpenseBook.from_csv(path)
+
+
+def test_from_csv_missing_column(tmp_path):
+    path = write_csv(tmp_path, SAMPLE1)
+
+    with pytest.raises(DataError, match="amount"):
+        ExpenseBook.from_csv(path)
+
+
+def test_from_csv_short_row(tmp_path):
+    path = write_csv(tmp_path, SAMPLE2)
+
+    book, errors = ExpenseBook.from_csv(path)
+
+    assert len(book) == 0
+    assert len(errors) == 1
+
+
+def test_iter(book):
+    assert list(book) == [
+        Expense(date(2026, 11, 1), "еда", 450.5),
+        Expense(date(2026, 11, 1), "транспорт", 62),
+        Expense(date(2026, 11, 2), "еда", 1200),
+        Expense(date(2026, 11, 3), "учёба", 990),
+    ]
+
+
+def test_csv_roundtrip(book, tmp_path):
+    path = tmp_path / "out.csv"
+
+    book.to_csv(path)
+    loaded, errors = ExpenseBook.from_csv(path)
+
+    assert errors == []
+    assert list(loaded) == list(book)
