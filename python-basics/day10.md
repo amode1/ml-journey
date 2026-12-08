@@ -59,8 +59,8 @@ deep = copy.deepcopy(original)
 shallow[0].append(99)
 
 print(original)  # [[1, 2, 99], [3, 4]]
-print(shallow)   # [[1, 2, 99], [3, 4]]
-print(deep)      # [[1, 2], [3, 4]]
+print(shallow)  # [[1, 2, 99], [3, 4]]
+print(deep)  # [[1, 2], [3, 4]]
 ```
 
 ### 5. Почему `def f(items=[])` — ошибка? Как правильно?
@@ -127,9 +127,13 @@ t[1].append(4)
 
 ```python
 x = 10
+
+
 def f():
     x += 1
     return x
+
+
 print(f())
 ```
 
@@ -163,11 +167,13 @@ print(list(g), list(g))
 ```python
 from functools import wraps
 
+
 def log_calls(func):
     @wraps(func)
     def wrapper(*args, **kwargs):
         print(f"Вызов {func.__name__}")
         return func(*args, **kwargs)
+
     return wrapper
 ```
 
@@ -180,10 +186,12 @@ def log_calls(func):
 ```python
 def make_counter():
     count = 0
+
     def counter():
         nonlocal count
         count += 1
         return count
+
     return counter
 ```
 
