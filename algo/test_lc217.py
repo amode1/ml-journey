@@ -1,7 +1,6 @@
 import random
 
 import pytest
-
 from lc217 import (
     contains_duplicate_np,
     contains_duplicate_set,
